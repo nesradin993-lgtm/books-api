@@ -10,6 +10,9 @@ export const ListBooksQuery = z.object({
 export type ListBooksQueryInput = z.infer<typeof ListBooksQuery>;
 
 export const BookId = z.coerce.number().int().positive();
+
+const Genres = z.array(z.string().trim().min(1)).max(10); // NEW
+
 export const CreateBook = z.object({
   title: z.string().trim().min(1, { error: "title is required" }).max(200),
   author: z.string().trim().min(1, { error: "author is required" }).max(120),
@@ -22,11 +25,11 @@ export const CreateBook = z.object({
     .string()
     .regex(/^(97[89])?\d{9}[\dX]$/, { error: "isbn must be a valid ISBN-10 or ISBN-13" })
     .optional(),
-  genres: z.array(z.string().trim().min(1)).max(10).default([]),
+  genres: Genres.default([]), // CHANGED
 });
 
 export type CreateBookInput = z.infer<typeof CreateBook>;
 
-export const UpdateBook = CreateBook.partial();
+export const UpdateBook = CreateBook.extend({ genres: Genres }).partial(); // CHANGED
 
 export type UpdateBookInput = z.infer<typeof UpdateBook>;
